@@ -1,6 +1,6 @@
 {
   "name": "fde-studio",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "displayName": "FDE Studio",
   "description": "A visual front end for the AWS FDE Delivery Kit and AI-DLC: pick any project folder, describe the customer in one sentence, watch the kit activate its programs and industry lens live, render the governed harness into the folder, then drive each delivery step in a chat scoped to that project. Every engagement across your repositories in one place, with AI-DLC progress, exit criteria and the decision log.",
   "author": "NicolasB8854",
@@ -20,8 +20,8 @@
   "skills": ["skills/fde-engagement"],
   "mcpServers": {
     "fde-kit": {
-      "command": "node",
-      "args": ["backend/fdep-kit/bin/fdep-mcp.mjs"],
+      "command": "python3",
+      "args": ["backend/mcp_launch.py"],
       "autoApprove": [
         "fde_list_programs",
         "fde_list_lenses",
