@@ -1,6 +1,6 @@
 {
   "name": "fde-studio",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "displayName": "FDE Studio",
   "description": "A visual front end for the AWS FDE Delivery Kit and AI-DLC: pick any project folder, describe the customer in one sentence, watch the kit activate its programs and industry lens live, render the governed harness into the folder, then drive each delivery step in a chat scoped to that project. Every engagement across your repositories in one place, with AI-DLC progress, exit criteria and the decision log.",
   "author": "NicolasB8854",
@@ -13,10 +13,23 @@
     "Live resolution: see which of the 9 programs and which industry lens activate, and why",
     "Every engagement across your repositories with AI-DLC phase, exit criteria and decision log",
     "Each delivery step (/facilitate-working-backwards to /aidlc-operations) opens a project-scoped chat with the prompt staged",
+    "Waiting on you: AI-DLC's open question files as forms, answered in place, with a sidebar badge across engagements",
     "The FDE Delivery Kit's MCP tools for every Kiro Crew agent, no manual mcp.json"
   ],
   "icon": "Compass",
   "iconPath": "assets/icon.png",
+  "heroImage": "assets/hero.png",
+  "heroImageDetail": "assets/hero-detail.png",
+  "screenshots": [
+    "assets/screenshots/new-engagement.png",
+    "assets/screenshots/waiting-on-you.png",
+    "assets/screenshots/engagement-detail.png"
+  ],
+  "links": [
+    { "label": "Source", "url": "https://github.com/NicolasB8854/kirocrew-app-fde-studio" },
+    { "label": "FDE Delivery Kit", "url": "https://github.com/aws-samples/sample-fdep-mcp-server" },
+    { "label": "AI-DLC", "url": "https://github.com/awslabs/aidlc-workflows" }
+  ],
   "skills": ["skills/fde-engagement"],
   "mcpServers": {
     "fde-kit": {

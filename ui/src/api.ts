@@ -6,6 +6,7 @@ import type {
   FolderListing,
   IntentionDraft,
   Preflight,
+  QuestionFile,
   RenderResult,
   Resolution,
   SessionRef,
@@ -54,6 +55,12 @@ export function client(api: AppApi) {
       api.post<RenderResult>(`${BASE}/engagements`, { dir, intention, targets, allowExisting }),
     importDir: (dir: string) => api.post<{ engagement: EngagementSummary }>(`${BASE}/engagements/import`, { dir }),
     rerender: (id: string, targets?: string[]) => api.post<RenderResult>(`${BASE}/engagements/${id}/rerender`, { targets }),
+    answer: (id: string, file: string, sha: string, answers: Record<string, string>) =>
+      api.post<{ changed: number; sha: string; questions: { open: number; files: QuestionFile[] } }>(`${BASE}/engagements/${id}/answers`, {
+        file,
+        sha,
+        answers,
+      }),
     forget: (id: string) => api.del<{ removed: boolean }>(`${BASE}/engagements/${id}`),
     rememberSession: (id: string, slotKey: string, title: string) =>
       api.post<{ sessions: SessionRef[] }>(`${BASE}/engagements/${id}/session`, { slotKey, title }),

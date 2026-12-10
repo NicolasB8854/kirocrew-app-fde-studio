@@ -10,6 +10,28 @@
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative, sep } from "node:path";
 import YAML from "yaml";
+import * as questions from "./questions.mjs";
+
+/** The newest entries of AI-DLC's audit.md, by their `## ` headings. */
+function auditTail(dir, limit = 6) {
+  const text = readText(join(dir, "aidlc-docs", "audit.md"), 2_000_000);
+  if (!text) return [];
+  const entries = [];
+  let cur = null;
+  for (const line of text.split("\n")) {
+    const h = line.match(/^##\s+(.+?)\s*$/);
+    if (h) {
+      cur = { title: h[1].replace(/\*\*/g, ""), ts: null, lines: [] };
+      entries.push(cur);
+      continue;
+    }
+    if (!cur) continue;
+    const ts = line.match(/\*\*Timestamp\*\*\s*:\s*(.+)$/i);
+    if (ts && !cur.ts) cur.ts = ts[1].trim();
+    else if (line.trim() && cur.lines.length < 3) cur.lines.push(line.replace(/\*\*/g, "").trim().slice(0, 240));
+  }
+  return entries.slice(-limit).reverse();
+}
 
 const MAX_HISTORY = 200;
 const MAX_WALK = 5000;
@@ -259,7 +281,7 @@ function aidlcProgress(dir) {
         total++;
         if (m[1] !== " ") checked++;
       }
-      const cs = line.match(/^\s*\**\s*current\s+(stage|phase)\s*\**\s*[:-]\s*\**\s*(.+?)\**\s*$/i);
+      const cs = line.match(/^\s*(?:[-*]\s*)?\**\s*current\s+(stage|phase)\s*\**\s*:\s*\**\s*(.+?)\**\s*$/i);
       if (cs && !currentStage) currentStage = cs[2].trim();
     }
   }
@@ -313,7 +335,8 @@ export function summary(entry) {
       met: criteria.filter((c) => c.status === "met").length,
       total: criteria.filter((c) => c.status === "met" || c.status === "open").length,
     },
-    aidlc: { activePhase: aidlc.activePhase, stages: aidlc.stages },
+    aidlc: { activePhase: aidlc.activePhase, stages: aidlc.stages, currentStage: aidlc.currentStage },
+    openQuestions: questions.scan(dir).open,
     lastActivity: lastActivity(dir),
   };
 }
@@ -335,6 +358,8 @@ export function detail(entry) {
     steps: deliverySteps(dir),
     exitCriteria: exitCriteria(dir, resolution),
     aidlc: aidlcProgress(dir),
+    questions: questions.scan(dir),
+    audit: auditTail(dir),
     readme: readText(join(dir, existsSync(join(dir, "FDE-README.md")) ? "FDE-README.md" : "README.md"), 60_000),
   };
 }

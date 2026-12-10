@@ -7,7 +7,7 @@
  * mirrored in the URL query so a reload or a shared link lands on it.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { useAppApi } from '@kirocrew/app-sdk'
+import { useAppApi, useNavBadge } from '@kirocrew/app-sdk'
 import { Btn, PageHeader } from '@kirocrew/app-sdk/ui'
 import { client as makeClient, errorText } from './api'
 import { EngagementDetail } from './EngagementDetail'
@@ -70,6 +70,17 @@ export default function FdeStudio() {
   useEffect(() => {
     if (view.kind === 'list') void refresh()
   }, [view, refresh])
+
+  // Sidebar badge: how many AI-DLC questions wait on the person, across engagements.
+  const setBadge = useNavBadge()
+  useEffect(() => {
+    const open = (items ?? []).reduce((n, e) => n + (e.openQuestions ?? 0), 0)
+    setBadge(open)
+  }, [items, setBadge])
+  useEffect(() => {
+    const t = setInterval(() => void client.list().then((l) => setItems(l.engagements)).catch(() => undefined), 30000)
+    return () => clearInterval(t)
+  }, [client])
 
   const subtitle = catalog
     ? `FDE Delivery Kit ${catalog.kit.version} · ${catalog.programs.length} programs · ${catalog.lenses.length} industry lenses · AI-DLC built in`

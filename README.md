@@ -13,10 +13,15 @@ makes it repeatable for **any project folder**, with every engagement in one pla
 | **Render** | One click runs `fde_init_workspace → fde_load_intention → fde_resolve → fde_render` into the folder: `.kiro/steering`, `.kiro/skills`, `state/`, `.fde-manifest.json`. An existing project `README.md` is kept; the kit's README goes to `FDE-README.md`. |
 | **Engagements** | Every registered folder with industry, lens, active programs, AI-DLC phase (from `aidlc-docs/`) and exit-criteria progress. |
 | **Delivery steps** | Read from the rendered skills (`/facilitate-working`, `/design-agent`, `/aidlc-inception`, `/build-app`, `/rai-review`, `/map-blast-radius`, `/aidlc-operations`, …). **Run in chat** opens a Kiro Crew chat scoped to the engagement folder with the step's prompt staged; you press Send. |
+| **Waiting on you** | AI-DLC never asks in the chat; it writes question files under `aidlc-docs/` and waits for every `[Answer]:` tag. Studio lists the open ones as forms (options as radio buttons, "Other" with free text), writes only the text after each `[Answer]:` tag, refuses if AI-DLC changed the file meanwhile, and stages a "continue" prompt in the session that asked. The sidebar badge counts open questions across all engagements. |
+| **AI-DLC progress** | Phase, current stage from `aidlc-state.md`, and the latest `audit.md` entries. Stage approvals ("Request Changes" / "Approve & Continue") stay in the chat. |
 | **Decision log** | `state/history.jsonl` as a timeline. |
 | **MCP tools for every agent** | The app registers the kit as the `fde-kit` MCP server, so any Kiro Crew session can call `fde_*` tools without editing `mcp.json`. The `fde-engagement` skill tells agents how to use them. |
 
-FDE Studio never commits, pushes or approves anything. AI-DLC gates stop in the chat, as in the workshop.
+FDE Studio never commits, pushes or approves anything. AI-DLC stage approvals stop in the chat, as in the workshop; the only file it edits on your behalf is the answer text after `[Answer]:` tags you fill in on the page.
+
+![New engagement](assets/screenshots/new-engagement.png)
+![Waiting on you](assets/screenshots/waiting-on-you.png)
 
 ## Install
 
@@ -50,7 +55,8 @@ scripts/vendor-kit.sh     refresh backend/fdep-kit from upstream
 ## Develop
 
 ```bash
-cd backend && npm install && npm test        # 12 backend tests
+cd backend && npm install && npm test        # 16 backend tests
+npm run smoke:mcp                            # fde-kit MCP handshake from an unrelated cwd
 cd ui && npm install && npm run check        # typecheck + vitest + build
 ```
 

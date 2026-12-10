@@ -27,6 +27,16 @@ export function stepPrompt(detail: EngagementDetail, step: DeliveryStep): string
   ].join('\n')
 }
 
+/** Staged after the person answered a question file in Studio. */
+export function answeredPrompt(detail: EngagementDetail, files: string[]): string {
+  return [
+    `I answered the AI-DLC questions in ${files.map((f) => `\`${f}\``).join(', ')} for customer "${detail.customer}".`,
+    '',
+    `Read the answers from the file${files.length === 1 ? '' : 's'}, check them for ambiguities or contradictions as the AI-DLC rules require, log them in \`aidlc-docs/audit.md\`, and continue the current stage.`,
+    'If anything is unclear, add follow-up questions to a question file and stop again; do not ask in the chat.',
+  ].join('\n')
+}
+
 export function kickoffPrompt(detail: EngagementDetail, steps: DeliveryStep[]): string {
   const flow = steps.map((s) => `${s.command}`).join(' → ')
   const first = steps[0]

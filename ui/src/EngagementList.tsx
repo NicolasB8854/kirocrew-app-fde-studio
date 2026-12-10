@@ -48,7 +48,15 @@ export function EngagementList({ items, onOpen, onNew }: { items: EngagementSumm
           >
             <div className="fds-between">
               <h3 className="fds-title">{e.customer ?? e.folderName}</h3>
-              {e.missing ? <span className="fds-rule">folder missing</span> : <span className="fds-muted fds-small">{ago(e.lastActivity)}</span>}
+              {e.missing ? (
+                <span className="fds-rule">folder missing</span>
+              ) : e.openQuestions ? (
+                <span className="fds-badge" title="AI-DLC is waiting for answers">
+                  {e.openQuestions} open question{e.openQuestions === 1 ? '' : 's'}
+                </span>
+              ) : (
+                <span className="fds-muted fds-small">{ago(e.lastActivity)}</span>
+              )}
             </div>
             <span className="fds-mono fds-muted" title={e.dir} style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
               {e.dir}
@@ -68,7 +76,7 @@ export function EngagementList({ items, onOpen, onNew }: { items: EngagementSumm
                 <div className="fds-stack" style={{ gap: 4 }}>
                   <div className="fds-between fds-small">
                     <span>
-                      AI-DLC: <strong style={{ textTransform: 'capitalize' }}>{e.aidlc?.activePhase ?? 'not started'}</strong>
+                      AI-DLC: <strong style={{ textTransform: 'capitalize' }}>{e.aidlc?.currentStage ?? e.aidlc?.activePhase ?? 'not started'}</strong>
                     </span>
                     <span className="fds-muted">
                       exit criteria {crit?.met ?? 0}/{crit?.total ?? 0}
