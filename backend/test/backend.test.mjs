@@ -135,6 +135,9 @@ test("render writes the harness and keeps an existing project README", async () 
     assert.ok(cmds.includes("/aidlc-inception"), cmds.join(","));
     assert.ok(cmds.indexOf("/facilitate-working") < cmds.indexOf("/aidlc-inception"));
     assert.ok(cmds.indexOf("/aidlc-inception") < cmds.indexOf("/aidlc-operations"));
+    const core = d.steps.filter((s) => s.core).map((s) => s.command);
+    assert.ok(core.length >= 6 && core.length <= 10, core.join(","));
+    assert.equal(d.steps.findIndex((s) => !s.core), core.length);
     assert.ok(d.exitCriteria.some((c) => c.id === "intention-loaded" && c.status === "met"));
     assert.ok(d.exitCriteria.some((c) => c.status === "open"));
     assert.ok(d.history.some((h) => h.kind === "engagement-created"));

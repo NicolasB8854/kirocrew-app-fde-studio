@@ -16,29 +16,34 @@ const MAX_WALK = 5000;
 const SKIP_DIRS = new Set(["node_modules", ".git", "cdk.out", ".venv", "dist", "build", "__pycache__"]);
 
 /**
- * Canonical delivery order, following the kit README's delivery flow:
- * working backwards -> agent design -> AI-DLC inception -> build -> RAI ->
- * resilience -> operations. Commands not listed here follow in name order.
+ * The kit README's delivery flow: working backwards -> agent design ->
+ * AI-DLC inception -> build -> RAI -> resilience -> operations. These are the
+ * "core" steps; every other rendered command is listed after them.
  */
-const STEP_ORDER = [
+const CORE_STEPS = [
   "/facilitate-working",
-  "/define-kpi",
-  "/aim-assess",
   "/design-agent",
-  "/agent-design",
-  "/design-hitl",
   "/aidlc-install",
   "/aidlc-inception",
   "/aidlc-sync",
-  "/rai-review",
-  "/rai-guardrails",
   "/aidlc-construction",
-  "/scaffold-app",
   "/build-app",
-  "/deploy-agent",
+  "/rai-review",
   "/map-blast-radius",
-  "/design-degradation",
   "/aidlc-operations",
+];
+
+/** Order for the remaining commands, by where they usually fall in the flow. */
+const STEP_ORDER = [
+  ...CORE_STEPS,
+  "/define-kpi",
+  "/aim-assess",
+  "/agent-design",
+  "/design-hitl",
+  "/rai-guardrails",
+  "/scaffold-app",
+  "/deploy-agent",
+  "/design-degradation",
 ];
 
 /** Setup and introspection commands the user rarely runs by hand. */
@@ -120,13 +125,14 @@ function deliverySteps(dir) {
       skillPath: relative(dir, file),
       name: String(fm.name ?? name),
       description: String(fm.description ?? ""),
+      core: CORE_STEPS.includes(phrase),
     });
   }
   const rank = (s) => {
     const i = STEP_ORDER.indexOf(s.command);
     return i < 0 ? STEP_ORDER.length : i;
   };
-  steps.sort((a, b) => rank(a) - rank(b) || a.command.localeCompare(b.command));
+  steps.sort((a, b) => Number(b.core) - Number(a.core) || rank(a) - rank(b) || a.command.localeCompare(b.command));
   return steps;
 }
 

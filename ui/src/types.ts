@@ -117,6 +117,8 @@ export interface DeliveryStep {
   skillPath: string
   name: string
   description: string
+  /** Part of the kit's main delivery flow (working backwards to operations). */
+  core?: boolean
 }
 
 export interface CriterionStatus {
