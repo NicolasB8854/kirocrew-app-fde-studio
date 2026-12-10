@@ -1,0 +1,7 @@
+{
+  "upstream": "https://github.com/aws-samples/sample-fdep-mcp-server.git",
+  "ref": "d14d4b057699c18de57c41e4656351f086ec3e60",
+  "commit": "d14d4b057699c18de57c41e4656351f086ec3e60",
+  "version": "0.5.0",
+  "license": "MIT-0"
+}

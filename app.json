@@ -1,0 +1,80 @@
+{
+  "name": "fde-studio",
+  "version": "0.1.0",
+  "displayName": "FDE Studio",
+  "description": "A visual front end for the AWS FDE Delivery Kit and AI-DLC: pick any project folder, describe the customer in one sentence, watch the kit activate its programs and industry lens live, render the governed harness into the folder, then drive each delivery step in a chat scoped to that project. Every engagement across your repositories in one place, with AI-DLC progress, exit criteria and the decision log.",
+  "author": "NicolasB8854",
+  "license": "MIT-0",
+  "minKiroCrewVersion": "0.14.0",
+  "tags": ["fde", "aidlc", "aws", "bedrock", "agentcore", "developer-tools", "workflows"],
+  "jobFamilies": ["software-engineering"],
+  "highlights": [
+    "One sentence to a governed FDE harness, in any project folder",
+    "Live resolution: see which of the 9 programs and which industry lens activate, and why",
+    "Every engagement across your repositories with AI-DLC phase, exit criteria and decision log",
+    "Each delivery step (/facilitate-working-backwards to /aidlc-operations) opens a project-scoped chat with the prompt staged",
+    "The FDE Delivery Kit's MCP tools for every Kiro Crew agent, no manual mcp.json"
+  ],
+  "icon": "Compass",
+  "iconPath": "assets/icon.png",
+  "skills": ["skills/fde-engagement"],
+  "mcpServers": {
+    "fde-kit": {
+      "command": "node",
+      "args": ["backend/fdep-kit/bin/fdep-mcp.mjs"],
+      "autoApprove": [
+        "fde_list_programs",
+        "fde_list_lenses",
+        "fde_get_skill",
+        "fde_get_steering",
+        "fde_get_engagement_context"
+      ]
+    }
+  },
+  "backend": {
+    "entryPoint": "backend/server.mjs",
+    "type": "node",
+    "port": "auto",
+    "healthCheck": "/health"
+  },
+  "ui": {
+    "entry": "dist/index.mjs",
+    "pages": [
+      {
+        "route": "/apps/fde-studio",
+        "label": "FDE Studio",
+        "icon": "Compass"
+      }
+    ],
+    "sidebar": {
+      "section": "Apps",
+      "order": 20
+    }
+  },
+  "permissions": {
+    "api": ["/apps/fde-studio/api", "/api/chat/slots"],
+    "events": [],
+    "storage": true,
+    "spawn": false,
+    "cron": false,
+    "network": false
+  },
+  "dependencies": {
+    "commands": ["node"],
+    "optionalCommands": ["git"]
+  },
+  "platform": {
+    "os": ["macos", "linux"],
+    "installMode": "server",
+    "requiresDesktopApp": false
+  },
+  "extra": {
+    "bundledFdeKit": {
+      "path": "backend/fdep-kit",
+      "version": "0.5.0",
+      "commit": "d14d4b057699c18de57c41e4656351f086ec3e60",
+      "license": "MIT-0",
+      "upstream": "https://github.com/aws-samples/sample-fdep-mcp-server"
+    }
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+backend/test/.tmp/
+*.log
+.DS_Store

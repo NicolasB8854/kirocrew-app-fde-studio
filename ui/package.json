@@ -1,0 +1,21 @@
+{
+  "name": "fde-studio-ui",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "FDE Studio dashboard page. React, lucide-react and @kirocrew/app-sdk come from the Kiro Crew host import map at runtime.",
+  "scripts": {
+    "build": "vite build",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@types/react": "18.3.12",
+    "@types/react-dom": "18.3.1",
+    "@vitejs/plugin-react": "4.3.4",
+    "typescript": "5.8.3",
+    "vite": "5.4.11",
+    "vitest": "2.1.8"
+  }
+}

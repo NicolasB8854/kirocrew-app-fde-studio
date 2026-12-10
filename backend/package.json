@@ -1,0 +1,22 @@
+{
+  "name": "fde-studio-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "FDE Studio backend: serves the dashboard page and drives the vendored FDE Delivery Kit",
+  "main": "server.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "ajv": "8.20.0",
+    "ajv-formats": "3.0.1",
+    "handlebars": "4.7.10",
+    "yaml": "2.9.0"
+  }
+}
