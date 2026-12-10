@@ -34,6 +34,15 @@ kirocrew app enable fde-studio
 ```
 
 Or in the dashboard: **Apps → Discover → Sources (gear) → Install from path**. Grant trust to this app when asked.
+
+### Executable code and trust
+
+FDE Studio runs code of its own, so Kiro Crew treats it as a third-party app with executable surface:
+
+- a **Node.js backend** (`backend/server.mjs`), spawned by the gateway, bound to 127.0.0.1 and reached only through the gateway's signed reverse proxy;
+- a **stdio MCP server** (`fde-kit`), started through `backend/mcp_launch.py` (stdlib-only Python) which execs the vendored kit's `bin/fdep-mcp.mjs` with Node.js.
+
+There are no install, lifecycle or uninstall scripts. Third-party execution is off by default: enabling the app shows a consent dialog that trusts **this app only**. Without that grant (or `agent.apps_allow_third_party: true` in `config.json`, which trusts every third-party app) the install reports `app_execution_denied`.
 The gateway runs `npm install --production` in `backend/` before the first start; the UI ships prebuilt in `ui/dist/`.
 
 Update after a `git pull`: `kirocrew app update fde-studio --source ./kirocrew-app-fde-studio`.
