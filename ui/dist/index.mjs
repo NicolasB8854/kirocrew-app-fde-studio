@@ -1,83 +1,83 @@
-import { jsx as e, jsxs as r, Fragment as se } from "react/jsx-runtime";
-import { useState as p, useCallback as O, useEffect as R, useRef as ae, useMemo as _ } from "react";
+import { jsx as e, jsxs as s, Fragment as se } from "react/jsx-runtime";
+import { useState as h, useCallback as K, useEffect as T, useRef as ae, useMemo as G } from "react";
 import { useChatLauncher as re, useAppApi as te } from "@kirocrew/app-sdk";
-import { Btn as b, EmptyState as ne, Input as q, Toggle as ie, PageHeader as de } from "@kirocrew/app-sdk/ui";
-const le = "fde-studio", $ = `/apps/${le}/api`;
-function E(s) {
-  const a = s?.body;
-  if (typeof a == "string")
+import { Btn as b, EmptyState as ne, Input as X, Toggle as ie, PageHeader as le } from "@kirocrew/app-sdk/ui";
+const de = "fde-studio", $ = `/apps/${de}/api`;
+function E(a) {
+  const r = a?.body;
+  if (typeof r == "string")
     try {
-      const d = JSON.parse(a);
-      if (d?.message) return String(d.message);
+      const l = JSON.parse(r);
+      if (l?.message) return String(l.message);
     } catch {
     }
-  return s instanceof Error ? s.message : String(s);
+  return a instanceof Error ? a.message : String(a);
 }
-function oe(s) {
-  const a = s?.body;
-  if (typeof a != "string") return null;
+function oe(a) {
+  const r = a?.body;
+  if (typeof r != "string") return null;
   try {
-    return JSON.parse(a)?.error ?? null;
+    return JSON.parse(r)?.error ?? null;
   } catch {
     return null;
   }
 }
-const U = (s) => `?dir=${encodeURIComponent(s)}`;
-function ce(s) {
+const H = (a) => `?dir=${encodeURIComponent(a)}`;
+function ce(a) {
   return {
-    catalog: () => s.get(`${$}/catalog`),
-    preview: (a) => s.post(`${$}/preview`, { intention: a }),
-    folders: (a) => s.get(`${$}/fs${a ? U(a) : ""}`),
-    preflight: (a) => s.get(`${$}/preflight${U(a)}`),
-    list: () => s.get(`${$}/engagements`),
-    get: (a) => s.get(`${$}/engagements/${a}`),
-    create: (a, d, i, l = !1) => s.post(`${$}/engagements`, { dir: a, intention: d, targets: i, allowExisting: l }),
-    importDir: (a) => s.post(`${$}/engagements/import`, { dir: a }),
-    rerender: (a, d) => s.post(`${$}/engagements/${a}/rerender`, { targets: d }),
-    forget: (a) => s.del(`${$}/engagements/${a}`),
-    rememberSession: (a, d, i) => s.post(`${$}/engagements/${a}/session`, { slotKey: d, title: i }),
+    catalog: () => a.get(`${$}/catalog`),
+    preview: (r) => a.post(`${$}/preview`, { intention: r }),
+    folders: (r) => a.get(`${$}/fs${r ? H(r) : ""}`),
+    preflight: (r) => a.get(`${$}/preflight${H(r)}`),
+    list: () => a.get(`${$}/engagements`),
+    get: (r) => a.get(`${$}/engagements/${r}`),
+    create: (r, l, i, d = !1) => a.post(`${$}/engagements`, { dir: r, intention: l, targets: i, allowExisting: d }),
+    importDir: (r) => a.post(`${$}/engagements/import`, { dir: r }),
+    rerender: (r, l) => a.post(`${$}/engagements/${r}/rerender`, { targets: l }),
+    forget: (r) => a.del(`${$}/engagements/${r}`),
+    rememberSession: (r, l, i) => a.post(`${$}/engagements/${r}/session`, { slotKey: l, title: i }),
     /** A new chat session scoped to the engagement's folder. */
-    createSession: (a, d, i) => s.post("/api/chat/slots", { name: a, title: d, project: i })
+    createSession: (r, l, i) => a.post("/api/chat/slots", { name: r, title: l, project: i })
   };
 }
-const J = (s) => [
-  `This chat is scoped to the FDE engagement in \`${s}\`.`,
+const Z = (a) => [
+  `This chat is scoped to the FDE engagement in \`${a}\`.`,
   "Before you start:",
-  `- Call the fde-kit MCP tool \`fde_get_engagement_context\` with engagementDir "${s}" to load the engagement (intention, active programs, current stage).`,
+  `- Call the fde-kit MCP tool \`fde_get_engagement_context\` with engagementDir "${a}" to load the engagement (intention, active programs, current stage).`,
   "- Read `.fde-manifest.json` and consult the layer references it lists (via `fde_get_skill` with `file`) before you write any design or code. Do not generate AWS patterns from memory.",
   "- The steering files under `.kiro/steering/` apply to everything you do here.",
   "- Stop at every approval gate, question file or confirmation the skill or AI-DLC defines, and wait for my answer. Never approve a gate on my behalf."
 ].join(`
 `);
-function fe(s, a) {
+function fe(a, r) {
   return [
-    `Run the FDE delivery step \`${a.command}\` (${a.name}) for customer "${s.customer}".`,
+    `Run the FDE delivery step \`${r.command}\` (${r.name}) for customer "${a.customer}".`,
     "",
-    J(s.dir),
+    Z(a.dir),
     "",
-    `The step is defined in \`${a.skillPath}\`. Read that file completely and follow it exactly.`,
+    `The step is defined in \`${r.skillPath}\`. Read that file completely and follow it exactly.`,
     "When the step is done, summarise what was produced (with file paths) and name the next delivery step."
   ].join(`
 `);
 }
-function me(s, a) {
-  const d = a.map((l) => `${l.command}`).join(" → "), i = a[0];
+function me(a, r) {
+  const l = r.map((d) => `${d.command}`).join(" → "), i = r[0];
   return [
-    `Let's run the FDE engagement for customer "${s.customer}" in this project.`,
+    `Let's run the FDE engagement for customer "${a.customer}" in this project.`,
     "",
-    J(s.dir),
+    Z(a.dir),
     "",
-    `The delivery flow rendered for this engagement is: ${d || "(no delivery commands found)"}.`,
+    `The delivery flow rendered for this engagement is: ${l || "(no delivery commands found)"}.`,
     i ? `Start with \`${i.command}\`: read \`${i.skillPath}\` and follow it.` : "Describe the active orchestration first, then propose where to start.",
     "Work one step at a time and tell me which step comes next before you move on."
   ].join(`
 `);
 }
-function pe(s, a) {
-  const d = (a ?? "kickoff").replace(/^\//, "").replace(/[^A-Za-z0-9-]+/g, "-").slice(0, 40);
-  return `fde-${s}-${d}-${Date.now().toString(36)}`;
+function pe(a, r) {
+  const l = (r ?? "kickoff").replace(/^\//, "").replace(/[^A-Za-z0-9-]+/g, "-").slice(0, 40);
+  return `fde-${a}-${l}-${Date.now().toString(36)}`;
 }
-const B = [
+const _ = [
   { id: "poc", label: "PoC", hint: "1-2 weeks · AI-DLC + App Builder, governance deferred", goals: ["build", "aidlc", "prototyping"] },
   { id: "mvp", label: "MVP", hint: "3-4 weeks · adds AI-PLC, RAI review, AI Ops when regulated", goals: ["build", "aidlc", "responsible-ai"] },
   {
@@ -86,7 +86,7 @@ const B = [
     hint: "6-8 weeks · all programs, full RAI + compliance gates",
     goals: ["build", "aidlc", "responsible-ai", "ai-operations", "resilience"]
   }
-], X = {
+], Q = {
   build: "Build an app",
   aidlc: "AI-DLC lifecycle",
   "responsible-ai": "Responsible AI",
@@ -95,7 +95,7 @@ const B = [
   resilience: "Resilience",
   "gen-ai-rollout": "GenAI rollout",
   other: "Other"
-}, W = {
+}, U = {
   "financial-services": "Financial services",
   healthcare: "Healthcare",
   "life-sciences": "Life sciences",
@@ -104,7 +104,7 @@ const B = [
   retail: "Retail",
   manufacturing: "Manufacturing",
   other: "Other"
-}, he = /* @__PURE__ */ new Set(["financial-services", "healthcare", "life-sciences", "public-sector"]), V = [
+}, he = /* @__PURE__ */ new Set(["financial-services", "healthcare", "life-sciences", "public-sector"]), Y = [
   {
     label: "KYC verification agent",
     draft: {
@@ -157,239 +157,246 @@ const B = [
   goals: ["build", "aidlc"],
   aimTier: 2
 };
-function H(s) {
-  return s.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
+function q(a) {
+  return a.normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 64);
 }
-const K = ["inception", "construction", "operations"];
-function ge(s) {
-  if (!s) return "—";
-  const a = new Date(s);
-  return Number.isNaN(a.getTime()) ? s : a.toLocaleString();
+const W = ["inception", "construction", "operations"];
+function ge(a) {
+  if (!a) return "—";
+  const r = new Date(a);
+  return Number.isNaN(r.getTime()) ? a : r.toLocaleString();
 }
-function ve(s) {
-  const a = s.detail ?? {};
-  if (s.kind === "intention-patched" && Array.isArray(a.fields)) return `Intention patched: ${a.fields.join(", ")}${a.reason ? ` — ${a.reason}` : ""}`;
-  if (s.kind === "engagement-created") return `Engagement created (${a.goals?.join(", ") ?? ""})`;
-  const d = Object.keys(a);
-  return d.length ? `${s.kind}: ${d.slice(0, 4).map((i) => `${i}=${JSON.stringify(a[i]).slice(0, 40)}`).join(" · ")}` : s.kind;
+function ve(a) {
+  const r = a.detail ?? {};
+  if (a.kind === "intention-patched" && Array.isArray(r.fields)) return `Intention patched: ${r.fields.join(", ")}${r.reason ? ` — ${r.reason}` : ""}`;
+  if (a.kind === "engagement-created") return `Engagement created (${r.goals?.join(", ") ?? ""})`;
+  const l = Object.keys(r);
+  return l.length ? `${a.kind}: ${l.slice(0, 4).map((i) => `${i}=${JSON.stringify(r[i]).slice(0, 40)}`).join(" · ")}` : a.kind;
 }
-function be({ client: s, id: a, onBack: d, onForgotten: i }) {
-  const [l, g] = p(null), [u, m] = p(null), [y, v] = p(null), [o, c] = p(null), { openChat: k } = re(), h = O(async () => {
+function be({ client: a, id: r, onBack: l, onForgotten: i }) {
+  const [d, g] = h(null), [u, m] = h(null), [N, v] = h(null), [o, c] = h(null), { openChat: w } = re(), p = K(async () => {
     try {
-      g(await s.get(a)), m(null);
-    } catch (n) {
-      m(E(n));
+      g(await a.get(r)), m(null);
+    } catch (t) {
+      m(E(t));
     }
-  }, [s, a]);
-  R(() => {
-    h();
-    const n = setInterval(() => void h(), 15e3);
-    return () => clearInterval(n);
-  }, [h]);
-  async function P(n) {
-    if (!l) return;
-    const w = l.steps ?? [], S = n ? fe(l, n) : me(l, w), D = `FDE · ${l.customer} · ${n ? n.command : "kickoff"}`;
-    v(n?.command ?? "kickoff"), c(null);
+  }, [a, r]);
+  T(() => {
+    p();
+    const t = setInterval(() => void p(), 15e3);
+    return () => clearInterval(t);
+  }, [p]);
+  async function R(t) {
+    if (!d) return;
+    const y = d.steps ?? [], z = t ? fe(d, t) : me(d, y), C = `FDE · ${d.customer} · ${t ? t.command : "kickoff"}`;
+    v(t?.command ?? "kickoff"), c(null);
     try {
-      const C = await s.createSession(pe(l.id, n?.command), D, l.dir), T = C?.key ?? C?.slot?.key;
-      if (!T) throw new Error("The gateway did not return a session key");
-      await s.rememberSession(l.id, T, D).catch(() => {
-      }), k({ slotKey: T, message: S, autoSend: !1 });
-    } catch (C) {
-      c(`Could not create a project-scoped session (${E(C)}). Opened a draft chat instead; set its project to ${l.dir}.`), k({ message: S, autoSend: !1 });
+      const S = await a.createSession(pe(d.id, t?.command), C, d.dir), A = S?.key ?? S?.slot?.key;
+      if (!A) throw new Error("The gateway did not return a session key");
+      await a.rememberSession(d.id, A, C).catch(() => {
+      }), p(), w({ slotKey: A, message: z, autoSend: !1 });
+    } catch (S) {
+      c(`Could not create a project-scoped session (${E(S)}). Opened a draft chat instead; set its project to ${d.dir}.`), w({ message: z, autoSend: !1 });
     } finally {
       v(null);
     }
   }
-  async function F() {
+  async function j() {
     v("rerender");
     try {
-      const n = await s.rerender(a);
-      g(n.engagement), c(`Re-rendered: ${n.render.report.written} files written, ${n.render.report.conflicts.length} conflicts.`);
-    } catch (n) {
-      c(E(n));
+      const t = await a.rerender(r);
+      g(t.engagement), c(`Re-rendered: ${t.render.report.written} files written, ${t.render.report.conflicts.length} conflicts.`);
+    } catch (t) {
+      c(E(t));
     } finally {
       v(null);
     }
   }
-  async function I() {
-    window.confirm("Remove this engagement from FDE Studio? Its files in the folder are kept.") && (await s.forget(a), i());
+  async function P() {
+    window.confirm("Remove this engagement from FDE Studio? Its files in the folder are kept.") && (await a.forget(r), i());
   }
   if (u) return /* @__PURE__ */ e("div", { className: "fds-banner err", children: u });
-  if (!l) return /* @__PURE__ */ e("p", { className: "fds-muted", children: "Loading…" });
-  if (l.missing)
-    return /* @__PURE__ */ r("div", { className: "fds-stack", children: [
-      /* @__PURE__ */ r("div", { className: "fds-banner warn", children: [
+  if (!d) return /* @__PURE__ */ e("p", { className: "fds-muted", children: "Loading…" });
+  if (d.missing)
+    return /* @__PURE__ */ s("div", { className: "fds-stack", children: [
+      /* @__PURE__ */ s("div", { className: "fds-banner warn", children: [
         "The folder ",
-        /* @__PURE__ */ e("span", { className: "fds-mono", children: l.dir }),
+        /* @__PURE__ */ e("span", { className: "fds-mono", children: d.dir }),
         " no longer holds this engagement (moved or deleted)."
       ] }),
-      /* @__PURE__ */ r("div", { className: "fds-row", children: [
-        /* @__PURE__ */ e(b, { onClick: d, children: "Back" }),
-        /* @__PURE__ */ e(b, { danger: !0, onClick: () => void I(), children: "Forget it" })
+      /* @__PURE__ */ s("div", { className: "fds-row", children: [
+        /* @__PURE__ */ e(b, { onClick: l, children: "Back" }),
+        /* @__PURE__ */ e(b, { danger: !0, onClick: () => void P(), children: "Forget it" })
       ] })
     ] });
-  const z = l.steps ?? [], L = l.exitCriteria ?? [], N = l.aidlc, A = L.filter((n) => n.status === "met" || n.status === "open"), j = A.filter((n) => n.status === "met").length;
-  return /* @__PURE__ */ r("div", { className: "fds-stack", children: [
-    /* @__PURE__ */ r("div", { className: "fds-between", children: [
-      /* @__PURE__ */ r("div", { className: "fds-stack", style: { gap: 4 }, children: [
-        /* @__PURE__ */ e("button", { className: "fds-link fds-small", onClick: d, children: "← All engagements" }),
-        /* @__PURE__ */ e("h2", { className: "fds-title", style: { fontSize: 20 }, children: l.customer }),
-        /* @__PURE__ */ e("span", { className: "fds-mono fds-muted", children: l.dir })
+  const I = d.steps ?? [], M = I.filter((t) => t.core), D = I.filter((t) => !t.core), O = (t, y) => /* @__PURE__ */ s("div", { className: "fds-step", children: [
+    /* @__PURE__ */ e("span", { className: "fds-dot", children: y }),
+    /* @__PURE__ */ s("div", { style: { minWidth: 0 }, children: [
+      /* @__PURE__ */ s("div", { children: [
+        /* @__PURE__ */ e("span", { className: "fds-mono", children: t.command }),
+        " ",
+        /* @__PURE__ */ e("strong", { children: t.name })
       ] }),
-      /* @__PURE__ */ r("div", { className: "fds-row", children: [
-        /* @__PURE__ */ e(b, { primary: !0, busy: y === "kickoff", onClick: () => void P(null), children: "Start build session" }),
-        /* @__PURE__ */ e(b, { busy: y === "rerender", onClick: () => void F(), title: "Render again from state/intention.json", children: "Re-render" }),
-        /* @__PURE__ */ e(b, { danger: !0, onClick: () => void I(), children: "Forget" })
+      /* @__PURE__ */ e("div", { className: "fds-muted fds-small", style: { overflow: "hidden", textOverflow: "ellipsis", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }, children: t.description })
+    ] }),
+    /* @__PURE__ */ e(b, { busy: N === t.command, onClick: () => void R(t), "aria-label": `Run ${t.command} in a chat`, children: "Run in chat" })
+  ] }, t.command), B = d.exitCriteria ?? [], k = d.aidlc, L = B.filter((t) => t.status === "met" || t.status === "open"), F = L.filter((t) => t.status === "met").length;
+  return /* @__PURE__ */ s("div", { className: "fds-stack", children: [
+    /* @__PURE__ */ s("div", { className: "fds-between", children: [
+      /* @__PURE__ */ s("div", { className: "fds-stack", style: { gap: 4 }, children: [
+        /* @__PURE__ */ e("button", { className: "fds-link fds-small", onClick: l, children: "← All engagements" }),
+        /* @__PURE__ */ e("h2", { className: "fds-title", style: { fontSize: 20 }, children: d.customer }),
+        /* @__PURE__ */ e("span", { className: "fds-mono fds-muted", children: d.dir })
+      ] }),
+      /* @__PURE__ */ s("div", { className: "fds-row", children: [
+        /* @__PURE__ */ e(b, { primary: !0, busy: N === "kickoff", onClick: () => void R(null), children: "Start build session" }),
+        /* @__PURE__ */ e(b, { busy: N === "rerender", onClick: () => void j(), title: "Render again from state/intention.json", children: "Re-render" }),
+        /* @__PURE__ */ e(b, { danger: !0, onClick: () => void P(), children: "Forget" })
       ] })
     ] }),
     o && /* @__PURE__ */ e("div", { className: "fds-banner warn", children: o }),
-    l.notes && /* @__PURE__ */ e("p", { style: { margin: 0 }, children: l.notes }),
-    /* @__PURE__ */ r("div", { className: "fds-chips", children: [
-      l.industry && /* @__PURE__ */ e("span", { className: "fds-rule", children: W[l.industry] ?? l.industry }),
-      l.regulated && /* @__PURE__ */ e("span", { className: "fds-rule", children: "regulated" }),
-      (l.goals ?? []).map((n) => /* @__PURE__ */ e("span", { className: "fds-rule", children: X[n] ?? n }, n)),
-      (l.lenses ?? []).map((n) => /* @__PURE__ */ e("span", { className: "fds-rule hit", children: n }, n))
+    d.notes && /* @__PURE__ */ e("p", { style: { margin: 0 }, children: d.notes }),
+    /* @__PURE__ */ s("div", { className: "fds-chips", children: [
+      d.industry && /* @__PURE__ */ e("span", { className: "fds-rule", children: U[d.industry] ?? d.industry }),
+      d.regulated && /* @__PURE__ */ e("span", { className: "fds-rule", children: "regulated" }),
+      (d.goals ?? []).map((t) => /* @__PURE__ */ e("span", { className: "fds-rule", children: Q[t] ?? t }, t)),
+      (d.lenses ?? []).map((t) => /* @__PURE__ */ e("span", { className: "fds-rule hit", children: t }, t))
     ] }),
-    /* @__PURE__ */ r("div", { className: "fds-split", children: [
-      /* @__PURE__ */ r("div", { className: "fds-stack", children: [
-        /* @__PURE__ */ r("section", { className: "fds-card", children: [
+    /* @__PURE__ */ s("div", { className: "fds-split", children: [
+      /* @__PURE__ */ s("div", { className: "fds-stack", children: [
+        /* @__PURE__ */ s("section", { className: "fds-card", children: [
           /* @__PURE__ */ e("h3", { className: "fds-h", children: "AI-DLC progress" }),
-          /* @__PURE__ */ e("div", { className: "fds-phases", children: K.map((n) => {
-            const w = N?.phases?.find((T) => T.phase === n)?.files ?? 0, S = N?.activePhase === n, D = K.indexOf(n), C = N?.activePhase ? K.indexOf(N.activePhase) > D : !1;
-            return /* @__PURE__ */ r("div", { className: `fds-phase ${S ? "active" : ""} ${C ? "done" : ""}`, children: [
-              /* @__PURE__ */ e("div", { style: { textTransform: "capitalize", fontWeight: 600 }, children: n }),
-              /* @__PURE__ */ e("div", { className: "fds-muted fds-small", children: w ? `${w} artifact${w === 1 ? "" : "s"}` : "not started" })
-            ] }, n);
+          /* @__PURE__ */ e("div", { className: "fds-phases", children: W.map((t) => {
+            const y = k?.phases?.find((A) => A.phase === t)?.files ?? 0, z = k?.activePhase === t, C = W.indexOf(t), S = k?.activePhase ? W.indexOf(k.activePhase) > C : !1;
+            return /* @__PURE__ */ s("div", { className: `fds-phase ${z ? "active" : ""} ${S ? "done" : ""}`, children: [
+              /* @__PURE__ */ e("div", { style: { textTransform: "capitalize", fontWeight: 600 }, children: t }),
+              /* @__PURE__ */ e("div", { className: "fds-muted fds-small", children: y ? `${y} artifact${y === 1 ? "" : "s"}` : "not started" })
+            ] }, t);
           }) }),
-          /* @__PURE__ */ e("div", { className: "fds-muted fds-small", style: { marginTop: 8 }, children: N?.started ? `aidlc-state.md: ${N.stages.checked}/${N.stages.total} stages checked${N.currentStage ? ` · current: ${N.currentStage}` : ""}` : "aidlc-docs/ appears once Inception starts writing requirements." })
+          /* @__PURE__ */ e("div", { className: "fds-muted fds-small", style: { marginTop: 8 }, children: k?.started ? `aidlc-state.md: ${k.stages.checked}/${k.stages.total} stages checked${k.currentStage ? ` · current: ${k.currentStage}` : ""}` : "aidlc-docs/ appears once Inception starts writing requirements." })
         ] }),
-        /* @__PURE__ */ r("section", { className: "fds-card", children: [
-          /* @__PURE__ */ r("div", { className: "fds-between", children: [
+        /* @__PURE__ */ s("section", { className: "fds-card", children: [
+          /* @__PURE__ */ s("div", { className: "fds-between", children: [
             /* @__PURE__ */ e("h3", { className: "fds-h", children: "Delivery steps" }),
             /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: "Each opens a chat in this folder with the prompt staged" })
           ] }),
-          /* @__PURE__ */ r("div", { className: "fds-steps", children: [
-            z.length === 0 && /* @__PURE__ */ e("p", { className: "fds-muted", children: "No delivery commands found in .kiro/skills/." }),
-            z.map((n, w) => /* @__PURE__ */ r("div", { className: "fds-step", children: [
-              /* @__PURE__ */ e("span", { className: "fds-dot", children: w + 1 }),
-              /* @__PURE__ */ r("div", { style: { minWidth: 0 }, children: [
-                /* @__PURE__ */ r("div", { children: [
-                  /* @__PURE__ */ e("span", { className: "fds-mono", children: n.command }),
-                  " ",
-                  /* @__PURE__ */ e("strong", { children: n.name })
-                ] }),
-                /* @__PURE__ */ e("div", { className: "fds-muted fds-small", style: { overflow: "hidden", textOverflow: "ellipsis", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" }, children: n.description })
-              ] }),
-              /* @__PURE__ */ e(b, { busy: y === n.command, onClick: () => void P(n), "aria-label": `Run ${n.command} in a chat`, children: "Run in chat" })
-            ] }, n.command))
+          /* @__PURE__ */ s("div", { className: "fds-steps", children: [
+            I.length === 0 && /* @__PURE__ */ e("p", { className: "fds-muted", children: "No delivery commands found in .kiro/skills/." }),
+            M.map((t, y) => O(t, String(y + 1)))
+          ] }),
+          D.length > 0 && /* @__PURE__ */ s("details", { style: { marginTop: 8 }, children: [
+            /* @__PURE__ */ s("summary", { className: "fds-muted fds-small", style: { cursor: "pointer" }, children: [
+              D.length,
+              " more skills from the active programs"
+            ] }),
+            /* @__PURE__ */ e("div", { className: "fds-steps", children: D.map((t) => O(t, "·")) })
           ] })
         ] })
       ] }),
-      /* @__PURE__ */ r("div", { className: "fds-stack", children: [
-        /* @__PURE__ */ r("section", { className: "fds-card", children: [
-          /* @__PURE__ */ r("div", { className: "fds-between", children: [
+      /* @__PURE__ */ s("div", { className: "fds-stack", children: [
+        /* @__PURE__ */ s("section", { className: "fds-card", children: [
+          /* @__PURE__ */ s("div", { className: "fds-between", children: [
             /* @__PURE__ */ e("h3", { className: "fds-h", children: "Exit criteria" }),
-            /* @__PURE__ */ r("span", { className: "fds-small fds-muted", children: [
-              j,
+            /* @__PURE__ */ s("span", { className: "fds-small fds-muted", children: [
+              F,
               "/",
-              A.length,
+              L.length,
               " checkable met"
             ] })
           ] }),
-          /* @__PURE__ */ e("div", { className: "fds-bar", "aria-hidden": !0, children: /* @__PURE__ */ e("span", { style: { width: `${A.length ? j / A.length * 100 : 0}%` } }) }),
-          /* @__PURE__ */ e("div", { style: { marginTop: 8 }, children: L.map((n) => /* @__PURE__ */ r("div", { className: "fds-crit", children: [
-            /* @__PURE__ */ e("span", { "aria-label": n.status, title: n.status, children: n.status === "met" ? "✅" : n.status === "open" ? "⬜" : "🔸" }),
-            /* @__PURE__ */ r("div", { children: [
-              /* @__PURE__ */ e("div", { children: n.description || n.id }),
-              /* @__PURE__ */ r("div", { className: "fds-muted fds-small", children: [
-                n.program,
+          /* @__PURE__ */ e("div", { className: "fds-bar", "aria-hidden": !0, children: /* @__PURE__ */ e("span", { style: { width: `${L.length ? F / L.length * 100 : 0}%` } }) }),
+          /* @__PURE__ */ e("div", { style: { marginTop: 8 }, children: B.map((t) => /* @__PURE__ */ s("div", { className: "fds-crit", children: [
+            /* @__PURE__ */ e("span", { "aria-label": t.status, title: t.status, children: t.status === "met" ? "✅" : t.status === "open" ? "⬜" : "🔸" }),
+            /* @__PURE__ */ s("div", { children: [
+              /* @__PURE__ */ e("div", { children: t.description || t.id }),
+              /* @__PURE__ */ s("div", { className: "fds-muted fds-small", children: [
+                t.program,
                 " · ",
-                n.check,
-                n.target ? /* @__PURE__ */ r("span", { className: "fds-mono", children: [
+                t.check,
+                t.target ? /* @__PURE__ */ s("span", { className: "fds-mono", children: [
                   " ",
-                  n.target
+                  t.target
                 ] }) : null
               ] })
             ] })
-          ] }, `${n.program}:${n.id}`)) })
+          ] }, `${t.program}:${t.id}`)) })
         ] }),
-        /* @__PURE__ */ r("section", { className: "fds-card", children: [
+        /* @__PURE__ */ s("section", { className: "fds-card", children: [
           /* @__PURE__ */ e("h3", { className: "fds-h", children: "Decision log" }),
-          /* @__PURE__ */ e("div", { className: "fds-history", children: (l.history ?? []).slice().reverse().map((n, w) => /* @__PURE__ */ r("div", { className: "fds-hrow", children: [
-            /* @__PURE__ */ e("span", { className: "fds-muted", children: ge(n.ts) }),
-            /* @__PURE__ */ e("span", { children: ve(n) })
-          ] }, `${n.ts}-${w}`)) })
+          /* @__PURE__ */ e("div", { className: "fds-history", children: (d.history ?? []).slice().reverse().map((t, y) => /* @__PURE__ */ s("div", { className: "fds-hrow", children: [
+            /* @__PURE__ */ e("span", { className: "fds-muted", children: ge(t.ts) }),
+            /* @__PURE__ */ e("span", { children: ve(t) })
+          ] }, `${t.ts}-${y}`)) })
         ] }),
-        (l.sessions ?? []).length > 0 && /* @__PURE__ */ r("section", { className: "fds-card", children: [
+        (d.sessions ?? []).length > 0 && /* @__PURE__ */ s("section", { className: "fds-card", children: [
           /* @__PURE__ */ e("h3", { className: "fds-h", children: "Sessions" }),
-          (l.sessions ?? []).map((n) => /* @__PURE__ */ r("div", { className: "fds-between", style: { padding: "4px 0" }, children: [
-            /* @__PURE__ */ e("span", { children: n.title || n.slotKey }),
-            /* @__PURE__ */ e("button", { className: "fds-link fds-small", onClick: () => k({ slotKey: n.slotKey }), children: "Open" })
-          ] }, n.slotKey))
+          (d.sessions ?? []).map((t) => /* @__PURE__ */ s("div", { className: "fds-between", style: { padding: "4px 0" }, children: [
+            /* @__PURE__ */ e("span", { children: t.title || t.slotKey }),
+            /* @__PURE__ */ e("button", { className: "fds-link fds-small", onClick: () => w({ slotKey: t.slotKey }), children: "Open" })
+          ] }, t.slotKey))
         ] }),
-        l.readme && /* @__PURE__ */ r("details", { className: "fds-card", children: [
+        d.readme && /* @__PURE__ */ s("details", { className: "fds-card", children: [
           /* @__PURE__ */ e("summary", { style: { cursor: "pointer" }, children: "Engagement README" }),
-          /* @__PURE__ */ e("pre", { className: "fds-pre", style: { marginTop: 8 }, children: l.readme })
+          /* @__PURE__ */ e("pre", { className: "fds-pre", style: { marginTop: 8 }, children: d.readme })
         ] })
       ] })
     ] })
   ] });
 }
-function ye(s) {
-  if (!s) return "no activity yet";
-  const a = Math.max(0, (Date.now() - new Date(s).getTime()) / 1e3);
-  return a < 90 ? "just now" : a < 5400 ? `${Math.round(a / 60)} min ago` : a < 129600 ? `${Math.round(a / 3600)} h ago` : `${Math.round(a / 86400)} d ago`;
+function ye(a) {
+  if (!a) return "no activity yet";
+  const r = Math.max(0, (Date.now() - new Date(a).getTime()) / 1e3);
+  return r < 90 ? "just now" : r < 5400 ? `${Math.round(r / 60)} min ago` : r < 129600 ? `${Math.round(r / 3600)} h ago` : `${Math.round(r / 86400)} d ago`;
 }
-function Ne({ items: s, onOpen: a, onNew: d }) {
-  return s.length === 0 ? /* @__PURE__ */ e(
+function Ne({ items: a, onOpen: r, onNew: l }) {
+  return a.length === 0 ? /* @__PURE__ */ e(
     ne,
     {
       icon: /* @__PURE__ */ e("span", { style: { fontSize: 32 }, "aria-hidden": !0, children: "🧭" }),
       title: "No engagements yet",
       subtitle: "Pick any project folder, describe the customer in one sentence, and FDE Studio renders a governed FDE harness into it.",
-      action: /* @__PURE__ */ e(b, { primary: !0, onClick: d, children: "New engagement" })
+      action: /* @__PURE__ */ e(b, { primary: !0, onClick: l, children: "New engagement" })
     }
-  ) : /* @__PURE__ */ e("div", { className: "fds-grid", children: s.map((i) => {
-    const l = i.criteria, g = l && l.total ? Math.round(l.met / l.total * 100) : 0;
-    return /* @__PURE__ */ r(
+  ) : /* @__PURE__ */ e("div", { className: "fds-grid", children: a.map((i) => {
+    const d = i.criteria, g = d && d.total ? Math.round(d.met / d.total * 100) : 0;
+    return /* @__PURE__ */ s(
       "div",
       {
         className: "fds-card clickable fds-stack",
         role: "button",
         tabIndex: 0,
-        onClick: () => a(i.id),
+        onClick: () => r(i.id),
         onKeyDown: (u) => {
-          (u.key === "Enter" || u.key === " ") && (u.preventDefault(), a(i.id));
+          (u.key === "Enter" || u.key === " ") && (u.preventDefault(), r(i.id));
         },
         "aria-label": `Open engagement ${i.customer ?? i.folderName}`,
         children: [
-          /* @__PURE__ */ r("div", { className: "fds-between", children: [
+          /* @__PURE__ */ s("div", { className: "fds-between", children: [
             /* @__PURE__ */ e("h3", { className: "fds-title", children: i.customer ?? i.folderName }),
             i.missing ? /* @__PURE__ */ e("span", { className: "fds-rule", children: "folder missing" }) : /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: ye(i.lastActivity) })
           ] }),
           /* @__PURE__ */ e("span", { className: "fds-mono fds-muted", title: i.dir, style: { overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }, children: i.dir }),
-          !i.missing && /* @__PURE__ */ r(se, { children: [
-            /* @__PURE__ */ r("div", { className: "fds-chips", children: [
-              i.industry && /* @__PURE__ */ e("span", { className: "fds-rule", children: W[i.industry] ?? i.industry }),
+          !i.missing && /* @__PURE__ */ s(se, { children: [
+            /* @__PURE__ */ s("div", { className: "fds-chips", children: [
+              i.industry && /* @__PURE__ */ e("span", { className: "fds-rule", children: U[i.industry] ?? i.industry }),
               i.regulated && /* @__PURE__ */ e("span", { className: "fds-rule", children: "regulated" }),
-              /* @__PURE__ */ r("span", { className: "fds-rule", children: [
+              /* @__PURE__ */ s("span", { className: "fds-rule", children: [
                 i.programs?.length ?? 0,
                 " programs"
               ] }),
               (i.lenses ?? []).map((u) => /* @__PURE__ */ e("span", { className: "fds-rule hit", children: u }, u))
             ] }),
-            /* @__PURE__ */ r("div", { className: "fds-stack", style: { gap: 4 }, children: [
-              /* @__PURE__ */ r("div", { className: "fds-between fds-small", children: [
-                /* @__PURE__ */ r("span", { children: [
+            /* @__PURE__ */ s("div", { className: "fds-stack", style: { gap: 4 }, children: [
+              /* @__PURE__ */ s("div", { className: "fds-between fds-small", children: [
+                /* @__PURE__ */ s("span", { children: [
                   "AI-DLC: ",
                   /* @__PURE__ */ e("strong", { style: { textTransform: "capitalize" }, children: i.aidlc?.activePhase ?? "not started" })
                 ] }),
-                /* @__PURE__ */ r("span", { className: "fds-muted", children: [
+                /* @__PURE__ */ s("span", { className: "fds-muted", children: [
                   "exit criteria ",
-                  l?.met ?? 0,
+                  d?.met ?? 0,
                   "/",
-                  l?.total ?? 0
+                  d?.total ?? 0
                 ] })
               ] }),
               /* @__PURE__ */ e("div", { className: "fds-bar", "aria-hidden": !0, children: /* @__PURE__ */ e("span", { style: { width: `${g}%` } }) })
@@ -401,51 +408,51 @@ function Ne({ items: s, onOpen: a, onNew: d }) {
     );
   }) });
 }
-function xe({ client: s, value: a, onChange: d }) {
-  const [i, l] = p(null), [g, u] = p(null), [m, y] = p(a), v = O(
+function xe({ client: a, value: r, onChange: l }) {
+  const [i, d] = h(null), [g, u] = h(null), [m, N] = h(r), v = K(
     async (o) => {
       u(null);
       try {
-        l(await s.folders(o));
+        d(await a.folders(o));
       } catch (c) {
         u(E(c));
       }
     },
-    [s]
+    [a]
   );
-  return R(() => {
+  return T(() => {
     v(void 0);
-  }, [v]), R(() => y(a), [a]), /* @__PURE__ */ r("div", { className: "fds-stack", children: [
-    /* @__PURE__ */ r("div", { className: "fds-row", style: { flexWrap: "nowrap" }, children: [
+  }, [v]), T(() => N(r), [r]), /* @__PURE__ */ s("div", { className: "fds-stack", children: [
+    /* @__PURE__ */ s("div", { className: "fds-row", style: { flexWrap: "nowrap" }, children: [
       /* @__PURE__ */ e(
-        q,
+        X,
         {
           "aria-label": "Project folder path",
           placeholder: "/Users/you/Projects/my-repo",
           value: m,
-          onChange: (o) => y(o.target.value),
+          onChange: (o) => N(o.target.value),
           onKeyDown: (o) => {
-            o.key === "Enter" && d(m.trim());
+            o.key === "Enter" && l(m.trim());
           },
           style: { flex: 1 }
         }
       ),
-      /* @__PURE__ */ e(b, { onClick: () => d(m.trim()), disabled: !m.trim(), children: "Use path" })
+      /* @__PURE__ */ e(b, { onClick: () => l(m.trim()), disabled: !m.trim(), children: "Use path" })
     ] }),
-    i && /* @__PURE__ */ r("div", { className: "fds-stack", style: { gap: 6 }, children: [
-      /* @__PURE__ */ r("div", { className: "fds-between fds-small", children: [
+    i && /* @__PURE__ */ s("div", { className: "fds-stack", style: { gap: 6 }, children: [
+      /* @__PURE__ */ s("div", { className: "fds-between fds-small", children: [
         /* @__PURE__ */ e("span", { className: "fds-mono fds-muted", title: i.dir, children: i.dir }),
         i.parent && /* @__PURE__ */ e("button", { className: "fds-link fds-small", onClick: () => void v(i.parent ?? void 0), children: "↑ Up" })
       ] }),
-      /* @__PURE__ */ r("div", { className: "fds-folders", role: "list", "aria-label": "Folders", children: [
+      /* @__PURE__ */ s("div", { className: "fds-folders", role: "list", "aria-label": "Folders", children: [
         i.folders.length === 0 && /* @__PURE__ */ e("div", { className: "fds-folder fds-muted", children: "No sub-folders" }),
-        i.folders.map((o) => /* @__PURE__ */ r("div", { role: "listitem", className: "fds-row", style: { gap: 0, flexWrap: "nowrap" }, children: [
-          /* @__PURE__ */ r(
+        i.folders.map((o) => /* @__PURE__ */ s("div", { role: "listitem", className: "fds-row", style: { gap: 0, flexWrap: "nowrap" }, children: [
+          /* @__PURE__ */ s(
             "button",
             {
               className: "fds-folder",
-              "aria-pressed": a === o.path,
-              onClick: () => d(o.path),
+              "aria-pressed": r === o.path,
+              onClick: () => l(o.path),
               onDoubleClick: () => void v(o.path),
               title: "Click to select, double-click to open",
               children: [
@@ -463,65 +470,65 @@ function xe({ client: s, value: a, onChange: d }) {
     g && /* @__PURE__ */ e("div", { className: "fds-banner err", children: g })
   ] });
 }
-function Y(s) {
-  return String(s.id ?? s.lensId ?? JSON.stringify(s));
+function J(a) {
+  return String(a.id ?? a.lensId ?? JSON.stringify(a));
 }
-function ke({ resolution: s, compact: a = !1 }) {
-  return /* @__PURE__ */ r("div", { className: "fds-stack", children: [
-    /* @__PURE__ */ r("div", { className: "fds-row", children: [
-      /* @__PURE__ */ r("strong", { children: [
-        s.active.length,
+function ke({ resolution: a, compact: r = !1 }) {
+  return /* @__PURE__ */ s("div", { className: "fds-stack", children: [
+    /* @__PURE__ */ s("div", { className: "fds-row", children: [
+      /* @__PURE__ */ s("strong", { children: [
+        a.active.length,
         " programs active"
       ] }),
-      s.lenses.map((d) => /* @__PURE__ */ r("span", { className: "fds-chip", "aria-pressed": "true", role: "note", children: [
+      a.lenses.map((l) => /* @__PURE__ */ s("span", { className: "fds-chip", "aria-pressed": "true", role: "note", children: [
         "Lens: ",
-        Y(d).replace(/-lens$/, "")
-      ] }, Y(d))),
-      s.lenses.length === 0 && /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: "No industry lens" })
+        J(l).replace(/-lens$/, "")
+      ] }, J(l))),
+      a.lenses.length === 0 && /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: "No industry lens" })
     ] }),
-    /* @__PURE__ */ e("div", { role: "list", "aria-label": "Active programs", children: s.active.map((d) => /* @__PURE__ */ r("div", { className: "fds-prog", role: "listitem", children: [
-      /* @__PURE__ */ e("span", { className: "fds-score", title: "Activation weight", children: d.score }),
-      /* @__PURE__ */ r("div", { style: { minWidth: 0 }, children: [
-        /* @__PURE__ */ r("div", { children: [
-          /* @__PURE__ */ e("strong", { children: d.name }),
+    /* @__PURE__ */ e("div", { role: "list", "aria-label": "Active programs", children: a.active.map((l) => /* @__PURE__ */ s("div", { className: "fds-prog", role: "listitem", children: [
+      /* @__PURE__ */ e("span", { className: "fds-score", title: "Activation weight", children: l.score }),
+      /* @__PURE__ */ s("div", { style: { minWidth: 0 }, children: [
+        /* @__PURE__ */ s("div", { children: [
+          /* @__PURE__ */ e("strong", { children: l.name }),
           " ",
-          /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: d.id })
+          /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: l.id })
         ] }),
-        !a && /* @__PURE__ */ e("div", { className: "fds-chips", style: { marginTop: 4 }, children: d.trace.filter((i) => i.matched).map((i) => /* @__PURE__ */ r("span", { className: "fds-rule hit", title: `weight ${i.weight}`, children: [
+        !r && /* @__PURE__ */ e("div", { className: "fds-chips", style: { marginTop: 4 }, children: l.trace.filter((i) => i.matched).map((i) => /* @__PURE__ */ s("span", { className: "fds-rule hit", title: `weight ${i.weight}`, children: [
           "✓ ",
           i.when
         ] }, i.when)) }),
-        /* @__PURE__ */ r("div", { className: "fds-muted fds-small", style: { marginTop: 2 }, children: [
-          d.skills,
+        /* @__PURE__ */ s("div", { className: "fds-muted fds-small", style: { marginTop: 2 }, children: [
+          l.skills,
           " skills · ",
-          d.steering,
+          l.steering,
           " steering · ",
-          d.exitCriteria.length,
+          l.exitCriteria.length,
           " exit criteria"
         ] })
       ] })
-    ] }, d.id)) }),
-    s.inactive.length > 0 && /* @__PURE__ */ r("details", { children: [
-      /* @__PURE__ */ r("summary", { className: "fds-muted fds-small", style: { cursor: "pointer" }, children: [
-        s.inactive.length,
+    ] }, l.id)) }),
+    a.inactive.length > 0 && /* @__PURE__ */ s("details", { children: [
+      /* @__PURE__ */ s("summary", { className: "fds-muted fds-small", style: { cursor: "pointer" }, children: [
+        a.inactive.length,
         " program",
-        s.inactive.length === 1 ? "" : "s",
+        a.inactive.length === 1 ? "" : "s",
         " stay dark"
       ] }),
-      s.inactive.map((d) => /* @__PURE__ */ r("div", { className: "fds-prog", children: [
+      a.inactive.map((l) => /* @__PURE__ */ s("div", { className: "fds-prog", children: [
         /* @__PURE__ */ e("span", { className: "fds-score off", children: "–" }),
-        /* @__PURE__ */ r("div", { children: [
-          /* @__PURE__ */ r("div", { children: [
-            /* @__PURE__ */ e("strong", { children: d.name }),
+        /* @__PURE__ */ s("div", { children: [
+          /* @__PURE__ */ s("div", { children: [
+            /* @__PURE__ */ e("strong", { children: l.name }),
             " ",
-            /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: d.id })
+            /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: l.id })
           ] }),
-          /* @__PURE__ */ e("div", { className: "fds-chips", style: { marginTop: 4 }, children: d.rules.map((i) => /* @__PURE__ */ r("span", { className: "fds-rule", title: `weight ${i.weight}, not matched`, children: [
+          /* @__PURE__ */ e("div", { className: "fds-chips", style: { marginTop: 4 }, children: l.rules.map((i) => /* @__PURE__ */ s("span", { className: "fds-rule", title: `weight ${i.weight}, not matched`, children: [
             "✗ ",
             i.when
           ] }, i.when)) })
         ] })
-      ] }, d.id))
+      ] }, l.id))
     ] })
   ] });
 }
@@ -532,55 +539,55 @@ const we = {
   cursor: "Cursor",
   copilot: "GitHub Copilot"
 };
-function $e(s, a) {
-  return s.length === a.length && s.every((d) => a.includes(d));
+function $e(a, r) {
+  return a.length === r.length && a.every((l) => r.includes(l));
 }
 function Ce({
-  client: s,
-  catalog: a,
-  onCreated: d,
+  client: a,
+  catalog: r,
+  onCreated: l,
   onCancel: i,
-  onOpenExisting: l
+  onOpenExisting: d
 }) {
-  const [g, u] = p(""), [m, y] = p(null), [v, o] = p(null), [c, k] = p(ue), [h, P] = p(["kiro"]), [F, I] = p(null), [z, L] = p(null), [N, A] = p(!1), [j, n] = p(null), [w, S] = p(!1), D = ae(0);
-  R(() => {
-    y(null), o(null), S(!1), g && s.preflight(g).then((t) => {
-      y(t), k((f) => f.customer ? f : { ...f, customer: H(t.folderName) });
-    }).catch((t) => o(E(t)));
-  }, [s, g]), R(() => {
-    const t = ++D.current;
+  const [g, u] = h(""), [m, N] = h(null), [v, o] = h(null), [c, w] = h(ue), [p, R] = h(["kiro"]), [j, P] = h(null), [I, M] = h(null), [D, O] = h(!1), [B, k] = h(null), [L, F] = h(!1), t = ae(0);
+  T(() => {
+    N(null), o(null), F(!1), g && a.preflight(g).then((n) => {
+      N(n), w((f) => f.customer ? f : { ...f, customer: q(n.folderName) });
+    }).catch((n) => o(E(n)));
+  }, [a, g]), T(() => {
+    const n = ++t.current;
     if (!c.customer || c.goals.length === 0) {
-      I(null), L(c.goals.length === 0 ? "Pick at least one goal" : null);
+      P(null), M(c.goals.length === 0 ? "Pick at least one goal" : null);
       return;
     }
     const f = setTimeout(() => {
-      s.preview(c).then((x) => {
-        D.current === t && (I(x.resolution), L(null));
+      a.preview(c).then((x) => {
+        t.current === n && (P(x.resolution), M(null));
       }).catch((x) => {
-        D.current === t && (I(null), L(E(x)));
+        t.current === n && (P(null), M(E(x)));
       });
     }, 250);
     return () => clearTimeout(f);
-  }, [s, c]);
-  const C = _(() => B.find((t) => $e(t.goals, c.goals))?.id ?? null, [c.goals]), T = _(() => new Set(a.lenses.map((t) => t.industry)), [a]), M = (t, f) => k((x) => ({ ...x, [t]: f })), Z = (t) => k((f) => ({ ...f, goals: f.goals.includes(t) ? f.goals.filter((x) => x !== t) : [...f.goals, t] })), Q = (t) => P((f) => f.includes(t) ? f.length > 1 ? f.filter((x) => x !== t) : f : [...f, t]), ee = !!g && !!m && !!F && !N && h.length > 0;
-  async function G(t) {
-    A(!0), n(null);
+  }, [a, c]);
+  const y = G(() => _.find((n) => $e(n.goals, c.goals))?.id ?? null, [c.goals]), z = G(() => new Set(r.lenses.map((n) => n.industry)), [r]), C = (n, f) => w((x) => ({ ...x, [n]: f })), S = (n) => w((f) => ({ ...f, goals: f.goals.includes(n) ? f.goals.filter((x) => x !== n) : [...f.goals, n] })), A = (n) => R((f) => f.includes(n) ? f.length > 1 ? f.filter((x) => x !== n) : f : [...f, n]), ee = !!g && !!m && !!j && !D && p.length > 0;
+  async function V(n) {
+    O(!0), k(null);
     try {
-      const f = await s.create(g, c, h, t);
-      d(f.engagement.id);
+      const f = await a.create(g, c, p, n);
+      l(f.engagement.id);
     } catch (f) {
-      oe(f) === "engagement_exists" ? S(!0) : n(E(f));
+      oe(f) === "engagement_exists" ? F(!0) : k(E(f));
     } finally {
-      A(!1);
+      O(!1);
     }
   }
-  return /* @__PURE__ */ r("div", { className: "fds-split", children: [
-    /* @__PURE__ */ r("div", { className: "fds-stack", children: [
-      /* @__PURE__ */ r("section", { className: "fds-card fds-stack", "aria-labelledby": "fds-step1", children: [
+  return /* @__PURE__ */ s("div", { className: "fds-split", children: [
+    /* @__PURE__ */ s("div", { className: "fds-stack", children: [
+      /* @__PURE__ */ s("section", { className: "fds-card fds-stack", "aria-labelledby": "fds-step1", children: [
         /* @__PURE__ */ e("h3", { className: "fds-h", id: "fds-step1", children: "1 · Project folder" }),
-        /* @__PURE__ */ e(xe, { client: s, value: g, onChange: u }),
+        /* @__PURE__ */ e(xe, { client: a, value: g, onChange: u }),
         v && /* @__PURE__ */ e("div", { className: "fds-banner err", children: v }),
-        m && /* @__PURE__ */ r("div", { className: "fds-chips", "aria-label": "Folder check", children: [
+        m && /* @__PURE__ */ s("div", { className: "fds-chips", "aria-label": "Folder check", children: [
           /* @__PURE__ */ e("span", { className: "fds-rule", children: m.folderName }),
           /* @__PURE__ */ e("span", { className: `fds-rule ${m.git ? "hit" : ""}`, children: m.git ? "git repo" : "no git" }),
           m.empty && /* @__PURE__ */ e("span", { className: "fds-rule", children: "empty" }),
@@ -588,17 +595,17 @@ function Ce({
           m.aidlcDocs && /* @__PURE__ */ e("span", { className: "fds-rule", children: "has aidlc-docs/" }),
           m.readme === "project" && /* @__PURE__ */ e("span", { className: "fds-rule", children: "README kept → kit writes FDE-README.md" })
         ] }),
-        m?.existingEngagement && /* @__PURE__ */ r("div", { className: "fds-banner warn fds-between", children: [
+        m?.existingEngagement && /* @__PURE__ */ s("div", { className: "fds-banner warn fds-between", children: [
           /* @__PURE__ */ e("span", { children: "This folder already holds an FDE engagement." }),
-          m.registeredId ? /* @__PURE__ */ e(b, { onClick: () => l(m.registeredId), children: "Open it" }) : /* @__PURE__ */ e(
+          m.registeredId ? /* @__PURE__ */ e(b, { onClick: () => d(m.registeredId), children: "Open it" }) : /* @__PURE__ */ e(
             b,
             {
               onClick: async () => {
                 try {
-                  const t = await s.importDir(g);
-                  l(t.engagement.id);
-                } catch (t) {
-                  o(E(t));
+                  const n = await a.importDir(g);
+                  d(n.engagement.id);
+                } catch (n) {
+                  o(E(n));
                 }
               },
               children: "Import it"
@@ -606,30 +613,30 @@ function Ce({
           )
         ] })
       ] }),
-      /* @__PURE__ */ r("section", { className: "fds-card fds-stack", "aria-labelledby": "fds-step2", children: [
-        /* @__PURE__ */ r("div", { className: "fds-between", children: [
+      /* @__PURE__ */ s("section", { className: "fds-card fds-stack", "aria-labelledby": "fds-step2", children: [
+        /* @__PURE__ */ s("div", { className: "fds-between", children: [
           /* @__PURE__ */ e("h3", { className: "fds-h", id: "fds-step2", style: { margin: 0 }, children: "2 · Intention" }),
-          /* @__PURE__ */ r("label", { className: "fds-row fds-small fds-muted", style: { gap: 6 }, children: [
+          /* @__PURE__ */ s("label", { className: "fds-row fds-small fds-muted", style: { gap: 6 }, children: [
             "Start from",
-            /* @__PURE__ */ r(
+            /* @__PURE__ */ s(
               "select",
               {
                 className: "fds-select",
                 style: { width: "auto" },
                 value: "",
-                onChange: (t) => {
-                  const f = V.find((x) => x.label === t.target.value);
-                  f && k({ ...f.draft, customer: c.customer || f.draft.customer });
+                onChange: (n) => {
+                  const f = Y.find((x) => x.label === n.target.value);
+                  f && w({ ...f.draft, customer: c.customer || f.draft.customer });
                 },
                 children: [
                   /* @__PURE__ */ e("option", { value: "", children: "a workshop example…" }),
-                  V.map((t) => /* @__PURE__ */ e("option", { children: t.label }, t.label))
+                  Y.map((n) => /* @__PURE__ */ e("option", { children: n.label }, n.label))
                 ]
               }
             )
           ] })
         ] }),
-        /* @__PURE__ */ r("div", { className: "fds-field", children: [
+        /* @__PURE__ */ s("div", { className: "fds-field", children: [
           /* @__PURE__ */ e("label", { className: "fds-label", htmlFor: "fds-notes", children: "What does the customer need? (one or two sentences)" }),
           /* @__PURE__ */ e(
             "textarea",
@@ -638,16 +645,16 @@ function Ce({
               className: "fds-textarea",
               placeholder: "A multi-agent system where a supervisor agent coordinates specialist agents on Amazon Bedrock AgentCore to …",
               value: c.notes,
-              onChange: (t) => M("notes", t.target.value)
+              onChange: (n) => C("notes", n.target.value)
             }
           )
         ] }),
-        /* @__PURE__ */ r("div", { className: "fds-row", style: { alignItems: "flex-end" }, children: [
-          /* @__PURE__ */ r("div", { className: "fds-field", style: { flex: "1 1 200px" }, children: [
+        /* @__PURE__ */ s("div", { className: "fds-row", style: { alignItems: "flex-end" }, children: [
+          /* @__PURE__ */ s("div", { className: "fds-field", style: { flex: "1 1 200px" }, children: [
             /* @__PURE__ */ e("label", { className: "fds-label", htmlFor: "fds-customer", children: "Customer id (kebab-case)" }),
-            /* @__PURE__ */ e(q, { id: "fds-customer", value: c.customer, onChange: (t) => M("customer", H(t.target.value)), placeholder: "any-bank" })
+            /* @__PURE__ */ e(X, { id: "fds-customer", value: c.customer, onChange: (n) => C("customer", q(n.target.value)), placeholder: "any-bank" })
           ] }),
-          /* @__PURE__ */ r("div", { className: "fds-field", style: { flex: "1 1 200px" }, children: [
+          /* @__PURE__ */ s("div", { className: "fds-field", style: { flex: "1 1 200px" }, children: [
             /* @__PURE__ */ e("label", { className: "fds-label", htmlFor: "fds-industry", children: "Industry" }),
             /* @__PURE__ */ e(
               "select",
@@ -655,73 +662,73 @@ function Ce({
                 id: "fds-industry",
                 className: "fds-select",
                 value: c.industry,
-                onChange: (t) => {
-                  const f = t.target.value;
-                  k((x) => ({ ...x, industry: f, regulated: he.has(f) }));
+                onChange: (n) => {
+                  const f = n.target.value;
+                  w((x) => ({ ...x, industry: f, regulated: he.has(f) }));
                 },
-                children: a.industries.map((t) => /* @__PURE__ */ r("option", { value: t, children: [
-                  W[t] ?? t,
-                  T.has(t) ? "  · lens" : ""
-                ] }, t))
+                children: r.industries.map((n) => /* @__PURE__ */ s("option", { value: n, children: [
+                  U[n] ?? n,
+                  z.has(n) ? "  · lens" : ""
+                ] }, n))
               }
             )
           ] }),
-          /* @__PURE__ */ r("div", { className: "fds-field", children: [
+          /* @__PURE__ */ s("div", { className: "fds-field", children: [
             /* @__PURE__ */ e("span", { className: "fds-label", id: "fds-reg", children: "Regulated" }),
-            /* @__PURE__ */ e(ie, { checked: c.regulated, onChange: (t) => M("regulated", t), label: "Regulated", describedBy: "fds-reg" })
+            /* @__PURE__ */ e(ie, { checked: c.regulated, onChange: (n) => C("regulated", n), label: "Regulated", describedBy: "fds-reg" })
           ] })
         ] }),
-        /* @__PURE__ */ r("div", { className: "fds-field", children: [
+        /* @__PURE__ */ s("div", { className: "fds-field", children: [
           /* @__PURE__ */ e("span", { className: "fds-label", children: "Delivery tier" }),
-          /* @__PURE__ */ r("div", { className: "fds-row", children: [
-            /* @__PURE__ */ e("div", { className: "fds-seg", role: "group", "aria-label": "Delivery tier", children: B.map((t) => /* @__PURE__ */ e("button", { "aria-pressed": C === t.id, onClick: () => M("goals", [...t.goals]), title: t.hint, children: t.label }, t.id)) }),
-            /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: B.find((t) => t.id === C)?.hint ?? "Custom goal set" })
+          /* @__PURE__ */ s("div", { className: "fds-row", children: [
+            /* @__PURE__ */ e("div", { className: "fds-seg", role: "group", "aria-label": "Delivery tier", children: _.map((n) => /* @__PURE__ */ e("button", { "aria-pressed": y === n.id, onClick: () => C("goals", [...n.goals]), title: n.hint, children: n.label }, n.id)) }),
+            /* @__PURE__ */ e("span", { className: "fds-muted fds-small", children: _.find((n) => n.id === y)?.hint ?? "Custom goal set" })
           ] })
         ] }),
-        /* @__PURE__ */ r("div", { className: "fds-field", children: [
+        /* @__PURE__ */ s("div", { className: "fds-field", children: [
           /* @__PURE__ */ e("span", { className: "fds-label", children: "Goals" }),
-          /* @__PURE__ */ e("div", { className: "fds-chips", role: "group", "aria-label": "Goals", children: a.goals.map((t) => /* @__PURE__ */ e("button", { className: "fds-chip", "aria-pressed": c.goals.includes(t), onClick: () => Z(t), children: X[t] ?? t }, t)) })
+          /* @__PURE__ */ e("div", { className: "fds-chips", role: "group", "aria-label": "Goals", children: r.goals.map((n) => /* @__PURE__ */ e("button", { className: "fds-chip", "aria-pressed": c.goals.includes(n), onClick: () => S(n), children: Q[n] ?? n }, n)) })
         ] }),
-        /* @__PURE__ */ r("div", { className: "fds-row", children: [
-          /* @__PURE__ */ r("div", { className: "fds-field", style: { flex: "1 1 220px" }, children: [
-            /* @__PURE__ */ r("label", { className: "fds-label", htmlFor: "fds-aim", children: [
+        /* @__PURE__ */ s("div", { className: "fds-row", children: [
+          /* @__PURE__ */ s("div", { className: "fds-field", style: { flex: "1 1 220px" }, children: [
+            /* @__PURE__ */ s("label", { className: "fds-label", htmlFor: "fds-aim", children: [
               "AI maturity (AIM tier): ",
               c.aimTier
             ] }),
-            /* @__PURE__ */ e("input", { id: "fds-aim", type: "range", min: 1, max: 5, step: 1, value: c.aimTier, onChange: (t) => M("aimTier", Number(t.target.value)) })
+            /* @__PURE__ */ e("input", { id: "fds-aim", type: "range", min: 1, max: 5, step: 1, value: c.aimTier, onChange: (n) => C("aimTier", Number(n.target.value)) })
           ] }),
-          /* @__PURE__ */ r("div", { className: "fds-field", style: { flex: "1 1 260px" }, children: [
+          /* @__PURE__ */ s("div", { className: "fds-field", style: { flex: "1 1 260px" }, children: [
             /* @__PURE__ */ e("span", { className: "fds-label", children: "Render for" }),
-            /* @__PURE__ */ e("div", { className: "fds-chips", role: "group", "aria-label": "Render targets", children: a.targets.map((t) => /* @__PURE__ */ e("button", { className: "fds-chip", "aria-pressed": h.includes(t), onClick: () => Q(t), children: we[t] ?? t }, t)) })
+            /* @__PURE__ */ e("div", { className: "fds-chips", role: "group", "aria-label": "Render targets", children: r.targets.map((n) => /* @__PURE__ */ e("button", { className: "fds-chip", "aria-pressed": p.includes(n), onClick: () => A(n), children: we[n] ?? n }, n)) })
           ] })
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ r("div", { className: "fds-stack", style: { position: "sticky", top: 0 }, children: [
-      /* @__PURE__ */ r("section", { className: "fds-card fds-stack", "aria-labelledby": "fds-step3", "aria-live": "polite", children: [
+    /* @__PURE__ */ s("div", { className: "fds-stack", style: { position: "sticky", top: 0 }, children: [
+      /* @__PURE__ */ s("section", { className: "fds-card fds-stack", "aria-labelledby": "fds-step3", "aria-live": "polite", children: [
         /* @__PURE__ */ e("h3", { className: "fds-h", id: "fds-step3", children: "3 · What the kit will activate" }),
         !c.customer && /* @__PURE__ */ e("p", { className: "fds-muted fds-small", children: "Pick a folder or enter a customer id to see the resolution." }),
-        z && /* @__PURE__ */ e("div", { className: "fds-banner err", children: z }),
-        F && /* @__PURE__ */ e(ke, { resolution: F })
+        I && /* @__PURE__ */ e("div", { className: "fds-banner err", children: I }),
+        j && /* @__PURE__ */ e(ke, { resolution: j })
       ] }),
-      /* @__PURE__ */ r("section", { className: "fds-card fds-stack", children: [
-        j && /* @__PURE__ */ e("div", { className: "fds-banner err", children: j }),
-        w && /* @__PURE__ */ r("div", { className: "fds-banner warn fds-stack", children: [
-          /* @__PURE__ */ r("span", { children: [
+      /* @__PURE__ */ s("section", { className: "fds-card fds-stack", children: [
+        B && /* @__PURE__ */ e("div", { className: "fds-banner err", children: B }),
+        L && /* @__PURE__ */ s("div", { className: "fds-banner warn fds-stack", children: [
+          /* @__PURE__ */ s("span", { children: [
             "This folder already has an engagement. Re-rendering replaces its intention with this one; files you edited by hand go to",
             /* @__PURE__ */ e("span", { className: "fds-mono", children: " .fde-conflict/" }),
             " instead of being overwritten."
           ] }),
-          /* @__PURE__ */ r("div", { className: "fds-row", children: [
-            /* @__PURE__ */ e(b, { danger: !0, onClick: () => void G(!0), busy: N, children: "Re-render with this intention" }),
-            /* @__PURE__ */ e(b, { onClick: () => S(!1), children: "Keep the existing one" })
+          /* @__PURE__ */ s("div", { className: "fds-row", children: [
+            /* @__PURE__ */ e(b, { danger: !0, onClick: () => void V(!0), busy: D, children: "Re-render with this intention" }),
+            /* @__PURE__ */ e(b, { onClick: () => F(!1), children: "Keep the existing one" })
           ] })
         ] }),
-        /* @__PURE__ */ r("div", { className: "fds-between", children: [
+        /* @__PURE__ */ s("div", { className: "fds-between", children: [
           /* @__PURE__ */ e(b, { onClick: i, children: "Cancel" }),
-          /* @__PURE__ */ e(b, { primary: !0, disabled: !ee, busy: N, onClick: () => void G(!1), children: "Render harness into folder" })
+          /* @__PURE__ */ e(b, { primary: !0, disabled: !ee, busy: D, onClick: () => void V(!1), children: "Render harness into folder" })
         ] }),
-        /* @__PURE__ */ r("p", { className: "fds-muted fds-small", style: { margin: 0 }, children: [
+        /* @__PURE__ */ s("p", { className: "fds-muted fds-small", style: { margin: 0 }, children: [
           "Writes ",
           /* @__PURE__ */ e("span", { className: "fds-mono", children: ".kiro/steering" }),
           ", ",
@@ -802,69 +809,69 @@ const Ee = `
 `;
 function Se() {
   if (typeof document > "u") return;
-  const s = "fde-studio-styles";
-  if (document.getElementById(s)) return;
-  const a = document.createElement("style");
-  a.id = s, a.textContent = Ee, document.head.appendChild(a);
+  const a = "fde-studio-styles";
+  if (document.getElementById(a)) return;
+  const r = document.createElement("style");
+  r.id = a, r.textContent = Ee, document.head.appendChild(r);
 }
 Se();
 function De() {
   if (typeof window > "u") return { kind: "list" };
-  const s = new URLSearchParams(window.location.search), a = s.get("engagement");
-  return a && /^[A-Za-z0-9-]{1,64}$/.test(a) ? { kind: "detail", id: a } : s.get("view") === "new" ? { kind: "new" } : { kind: "list" };
+  const a = new URLSearchParams(window.location.search), r = a.get("engagement");
+  return r && /^[A-Za-z0-9-]{1,64}$/.test(r) ? { kind: "detail", id: r } : a.get("view") === "new" ? { kind: "new" } : { kind: "list" };
 }
-function Ae(s) {
+function Ae(a) {
   if (typeof window > "u") return;
-  const a = new URL(window.location.href);
-  a.searchParams.delete("engagement"), a.searchParams.delete("view"), s.kind === "detail" && a.searchParams.set("engagement", s.id), s.kind === "new" && a.searchParams.set("view", "new"), window.history.replaceState(window.history.state, "", a);
+  const r = new URL(window.location.href);
+  r.searchParams.delete("engagement"), r.searchParams.delete("view"), a.kind === "detail" && r.searchParams.set("engagement", a.id), a.kind === "new" && r.searchParams.set("view", "new"), window.history.replaceState(window.history.state, "", r);
 }
 function Le() {
-  const s = te(), a = _(() => ce(s), [s]), [d, i] = p(De), [l, g] = p(null), [u, m] = p(null), [y, v] = p(null), o = O((h) => {
-    i(h), Ae(h);
-  }, []), c = O(async () => {
+  const a = te(), r = G(() => ce(a), [a]), [l, i] = h(De), [d, g] = h(null), [u, m] = h(null), [N, v] = h(null), o = K((p) => {
+    i(p), Ae(p);
+  }, []), c = K(async () => {
     try {
-      const [h, P] = await Promise.all([a.catalog(), a.list()]);
-      g(h), m(P.engagements), v(null);
-    } catch (h) {
-      v(E(h));
+      const [p, R] = await Promise.all([r.catalog(), r.list()]);
+      g(p), m(R.engagements), v(null);
+    } catch (p) {
+      v(E(p));
     }
-  }, [a]);
-  R(() => {
+  }, [r]);
+  T(() => {
     c();
-  }, [c]), R(() => {
-    d.kind === "list" && c();
-  }, [d, c]);
-  const k = l ? `FDE Delivery Kit ${l.kit.version} · ${l.programs.length} programs · ${l.lenses.length} industry lenses · AI-DLC built in` : "Turn one sentence into a governed FDE harness, in any project";
-  return /* @__PURE__ */ r("div", { className: "fds", children: [
+  }, [c]), T(() => {
+    l.kind === "list" && c();
+  }, [l, c]);
+  const w = d ? `FDE Delivery Kit ${d.kit.version} · ${d.programs.length} programs · ${d.lenses.length} industry lenses · AI-DLC built in` : "Turn one sentence into a governed FDE harness, in any project";
+  return /* @__PURE__ */ s("div", { className: "fds", children: [
     /* @__PURE__ */ e(
-      de,
+      le,
       {
         title: "FDE Studio",
-        subtitle: k,
-        actions: d.kind === "list" ? /* @__PURE__ */ e(b, { primary: !0, onClick: () => o({ kind: "new" }), disabled: !l, children: "New engagement" }) : void 0
+        subtitle: w,
+        actions: l.kind === "list" ? /* @__PURE__ */ e(b, { primary: !0, onClick: () => o({ kind: "new" }), disabled: !d, children: "New engagement" }) : void 0
       }
     ),
-    /* @__PURE__ */ r("div", { className: "fds-body", children: [
-      y && /* @__PURE__ */ r("div", { className: "fds-banner err fds-between", role: "alert", children: [
-        /* @__PURE__ */ r("span", { children: [
+    /* @__PURE__ */ s("div", { className: "fds-body", children: [
+      N && /* @__PURE__ */ s("div", { className: "fds-banner err fds-between", role: "alert", children: [
+        /* @__PURE__ */ s("span", { children: [
           "FDE Studio's backend did not answer: ",
-          y
+          N
         ] }),
         /* @__PURE__ */ e(b, { onClick: () => void c(), children: "Retry" })
       ] }),
-      d.kind === "list" && u && /* @__PURE__ */ e(Ne, { items: u, onOpen: (h) => o({ kind: "detail", id: h }), onNew: () => o({ kind: "new" }) }),
-      d.kind === "list" && !u && !y && /* @__PURE__ */ e("p", { className: "fds-muted", children: "Loading…" }),
-      d.kind === "new" && l && /* @__PURE__ */ e(
+      l.kind === "list" && u && /* @__PURE__ */ e(Ne, { items: u, onOpen: (p) => o({ kind: "detail", id: p }), onNew: () => o({ kind: "new" }) }),
+      l.kind === "list" && !u && !N && /* @__PURE__ */ e("p", { className: "fds-muted", children: "Loading…" }),
+      l.kind === "new" && d && /* @__PURE__ */ e(
         Ce,
         {
-          client: a,
-          catalog: l,
-          onCreated: (h) => o({ kind: "detail", id: h }),
-          onOpenExisting: (h) => o({ kind: "detail", id: h }),
+          client: r,
+          catalog: d,
+          onCreated: (p) => o({ kind: "detail", id: p }),
+          onOpenExisting: (p) => o({ kind: "detail", id: p }),
           onCancel: () => o({ kind: "list" })
         }
       ),
-      d.kind === "detail" && /* @__PURE__ */ e(be, { client: a, id: d.id, onBack: () => o({ kind: "list" }), onForgotten: () => o({ kind: "list" }) })
+      l.kind === "detail" && /* @__PURE__ */ e(be, { client: r, id: l.id, onBack: () => o({ kind: "list" }), onForgotten: () => o({ kind: "list" }) })
     ] })
   ] });
 }

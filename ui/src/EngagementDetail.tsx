@@ -57,6 +57,7 @@ export function EngagementDetail({ client, id, onBack, onForgotten }: { client: 
       const slotKey = created?.key ?? created?.slot?.key
       if (!slotKey) throw new Error('The gateway did not return a session key')
       await client.rememberSession(detail.id, slotKey, title).catch(() => undefined)
+      void load()
       openChat({ slotKey, message, autoSend: false })
     } catch (e) {
       // Fall back to a plain draft chat so the person still gets the prompt.
@@ -102,6 +103,24 @@ export function EngagementDetail({ client, id, onBack, onForgotten }: { client: 
     )
 
   const steps = detail.steps ?? []
+  const coreSteps = steps.filter((s) => s.core)
+  const moreSteps = steps.filter((s) => !s.core)
+  const stepRow = (s: DeliveryStep, label: string) => (
+    <div className="fds-step" key={s.command}>
+      <span className="fds-dot">{label}</span>
+      <div style={{ minWidth: 0 }}>
+        <div>
+          <span className="fds-mono">{s.command}</span> <strong>{s.name}</strong>
+        </div>
+        <div className="fds-muted fds-small" style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
+          {s.description}
+        </div>
+      </div>
+      <Btn busy={busy === s.command} onClick={() => void launch(s)} aria-label={`Run ${s.command} in a chat`}>
+        Run in chat
+      </Btn>
+    </div>
+  )
   const criteria = detail.exitCriteria ?? []
   const aidlc = detail.aidlc
   const measurable = criteria.filter((c) => c.status === 'met' || c.status === 'open')
@@ -180,23 +199,16 @@ export function EngagementDetail({ client, id, onBack, onForgotten }: { client: 
             </div>
             <div className="fds-steps">
               {steps.length === 0 && <p className="fds-muted">No delivery commands found in .kiro/skills/.</p>}
-              {steps.map((s, i) => (
-                <div className="fds-step" key={s.command}>
-                  <span className="fds-dot">{i + 1}</span>
-                  <div style={{ minWidth: 0 }}>
-                    <div>
-                      <span className="fds-mono">{s.command}</span> <strong>{s.name}</strong>
-                    </div>
-                    <div className="fds-muted fds-small" style={{ overflow: 'hidden', textOverflow: 'ellipsis', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical' }}>
-                      {s.description}
-                    </div>
-                  </div>
-                  <Btn busy={busy === s.command} onClick={() => void launch(s)} aria-label={`Run ${s.command} in a chat`}>
-                    Run in chat
-                  </Btn>
-                </div>
-              ))}
+              {coreSteps.map((s, i) => stepRow(s, String(i + 1)))}
             </div>
+            {moreSteps.length > 0 && (
+              <details style={{ marginTop: 8 }}>
+                <summary className="fds-muted fds-small" style={{ cursor: 'pointer' }}>
+                  {moreSteps.length} more skills from the active programs
+                </summary>
+                <div className="fds-steps">{moreSteps.map((s) => stepRow(s, '·'))}</div>
+              </details>
+            )}
           </section>
         </div>
 
