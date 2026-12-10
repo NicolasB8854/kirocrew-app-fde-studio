@@ -107,7 +107,8 @@ export interface EngagementSummary {
   programs?: string[]
   lenses?: string[]
   criteria?: { met: number; total: number }
-  aidlc?: { activePhase: string | null; stages: { checked: number; total: number } }
+  aidlc?: { activePhase: string | null; stages: { checked: number; total: number }; currentStage?: string | null }
+  openQuestions?: number
   lastActivity?: string | null
 }
 
@@ -146,7 +147,33 @@ export interface AidlcProgress {
   currentStage: string | null
 }
 
+export interface AidlcQuestion {
+  index: number
+  title: string
+  text: string
+  options: { key: string; label: string }[]
+  answer: string
+  answered: boolean
+}
+
+export interface QuestionFile {
+  path: string
+  sha: string
+  modified: string
+  total: number
+  open: number
+  questions: AidlcQuestion[]
+}
+
+export interface AuditEntry {
+  title: string
+  ts: string | null
+  lines: string[]
+}
+
 export interface EngagementDetail extends EngagementSummary {
+  questions?: { open: number; files: QuestionFile[] }
+  audit?: AuditEntry[]
   intention?: Record<string, unknown>
   resolution?: {
     activePrograms: { id: string; score: number; trace?: TraceRow[] }[]

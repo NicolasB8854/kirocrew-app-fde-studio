@@ -62,6 +62,16 @@ const CSS = `
 .fds-banner.warn { border-color:var(--warn); background:var(--warn-subtle, transparent); }
 .fds-banner.ok { border-color:var(--ok); }
 .fds-pre { white-space:pre-wrap; font-family:var(--mono, ui-monospace, monospace); font-size:12px; max-height:360px; overflow:auto; background:var(--bg-hover, transparent); padding:10px; border-radius:var(--radius-md, 8px); margin:0; }
+.fds-attn { border-color:var(--accent); box-shadow:0 0 0 1px var(--accent) inset; }
+.fds-qfile { border-top:1px solid var(--border); padding-top:10px; }
+.fds-qfile > summary { list-style:none; }
+.fds-qfile > summary::-webkit-details-marker { display:none; }
+.fds-q { border:1px solid var(--border); border-radius:var(--radius-md, 8px); padding:10px 12px; margin:0; }
+.fds-q-title { font-weight:600; color:var(--text-strong, var(--text)); padding:0 4px; }
+.fds-opt { display:flex; gap:8px; align-items:flex-start; font-size:13px; padding:4px 6px; border-radius:6px; cursor:pointer; }
+.fds-opt:hover { background:var(--bg-hover); }
+.fds-opt input { margin-top:3px; accent-color:var(--accent); }
+.fds-badge { display:inline-flex; align-items:center; gap:4px; border-radius:999px; padding:2px 8px; font-size:11px; font-weight:700; background:var(--accent); color:var(--accent-fg, #111); }
 .fds-link { background:none; border:0; color:var(--accent); cursor:pointer; padding:0; font:inherit; }
 .fds-link:focus-visible { outline:2px solid var(--accent); }
 @media (prefers-reduced-motion: reduce) { .fds-card.clickable { transition:none; } }

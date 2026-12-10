@@ -14,6 +14,7 @@ import { join } from "node:path";
 import * as kit from "./lib/kit.mjs";
 import * as registry from "./lib/registry.mjs";
 import * as engagement from "./lib/engagement.mjs";
+import * as questions from "./lib/questions.mjs";
 import { PathRefused, checkFolder, homeDir, parentWithinHome } from "./lib/paths.mjs";
 import { proxySecret, verify } from "./lib/proxy-auth.mjs";
 
@@ -182,6 +183,24 @@ async function route(method, path, query, body) {
     sessions.unshift({ slotKey, title: String(body.title ?? "").slice(0, 200), at: new Date().toISOString() });
     const updated = registry.upsert(entry.dir, { sessions: sessions.slice(0, 20) });
     return { sessions: updated.sessions };
+  }
+
+  // POST /api/engagements/:id/answers  { file, sha, answers: { "<index>": "B" } }
+  const a = path.match(/^\/api\/engagements\/([A-Za-z0-9-]{1,64})\/answers$/);
+  if (a && method === "POST") {
+    const entry = entryOr404(a[1]);
+    const dir = folder(entry.dir);
+    return withFolderLock(dir, async () => {
+      try {
+        const result = questions.writeAnswers(dir, body.file, body.sha, body.answers);
+        return { ...result, questions: questions.scan(dir) };
+      } catch (e) {
+        if (e instanceof questions.QuestionError) {
+          throw new HttpError(e.code === "file_changed" ? 409 : e.code === "not_found" ? 404 : 400, e.code, e.message);
+        }
+        throw e;
+      }
+    });
   }
 
   const m = path.match(/^\/api\/engagements\/([A-Za-z0-9-]{1,64})(\/rerender)?$/);
